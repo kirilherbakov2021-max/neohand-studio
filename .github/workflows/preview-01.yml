@@ -1,0 +1,50 @@
+name: NeoHand Studio preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preview-01.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preview:
+    if: github.repository == 'kirilherbakov2021-max/neohand-studio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch this public revision
+        run: |
+          git init .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Check geometry, registry and pen travel
+        run: |
+          node test.js
+          node registry-test.js
+          node core-test.js
+          node vision-test.js
+          node motion-test.js
+      - name: Assemble portable app
+        run: |
+          python3 package.py
+          cp ../NeoHand-Studio-v0.1.0-preview.1.zip .
+          sha256sum NeoHand-Studio-v0.1.0-preview.1.zip > SHA256SUMS.txt
+      - name: Publish preview once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'END'
+          ## NeoHand Studio · Пробный прогон без плоттера
+
+          Скачайте **NeoHand-Studio-v0.1.0-preview.1.zip**, распакуйте целиком и откройте **NeoHand.html**. Можно использовать Start.cmd в Windows или Start.command в macOS. Ничего устанавливать не нужно.
+
+          В разделе **Плоттер → Открыть симулятор** доступен калибровочный лист. Проверьте путь пера и холостые перемещения или загрузите свой SVG из NeoHand.
+
+          В архиве также есть бланки, инструкция на русском и тестовая страница A4. Программа не подключается к станку. Поддержка конкретной ревизии Хорус Neo и Safari на Intel Ventura требует проверки.
+
+          ---
+
+          **English** · Download the named ZIP, extract it and open NeoHand.html. Open simulator.html for a standalone pen-path preview. Russian interface. No network or physical plotter required. Hardware compatibility is unverified.
+          END
+          gh release create v0.1.0-preview.1 NeoHand-Studio-v0.1.0-preview.1.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "NeoHand Studio 0.1 · Offline pen simulator" --notes-file notes.md
