@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>NeoHand Studio</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="guide.css">
+<body spellcheck="false">
+<header>
+<div class="brand"><svg viewBox="0 0 42 46" width="40" height="44" aria-hidden="true"><path fill="#154e46" d="M21 0 2 22l8 18 11 5 11-5 8-18Z"/><path d="M21 2v17m-11 20c1-10 3-11 11-11s10 2 11 11" fill="none" stroke="#fdfcf7" stroke-width="1.7"/><circle cx="21" cy="21" r="3" fill="#fdfcf7"/><path d="M10 38h22" stroke="#dfae69" stroke-width="3"/></svg><div>NeoHand<small>Studio</small></div></div>
+<nav aria-label="Разделы"><button hidden id="proofTab" data-tab="sketch" data-icon="feather">Эскизы</button><button data-tab="studio" data-icon="write">Письмо</button><button data-tab="editor" data-icon="nodes">Образцы</button><button data-tab="library" data-icon="books">Библиотека</button><button data-tab="machine" data-icon="machine">Плоттер</button></nav>
+<div class="topTools"><button id="teach" aria-label="Обучение" title="Открыть обучение"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 12 12 14m0 3h.01"/></svg><span>Обучение</span></button><button id="storage" title="Открыть библиотеку"><span id="status">Локально</span></button></div></header>
+<div id="dropZone" hidden>Отпустите фото или JSON здесь</div><div id="alert" role="alert" hidden></div>
+<main id="sketch" class="split" hidden>
+<aside>
+<div class="sidehead"><h1>Проба пера</h1><button id="restartProof" data-icon="reset" title="Сбросить параметры" aria-label="Сбросить параметры"></button></div>
+<p class="subtitle">Пять начертаний одной фразы</p>
+<div class="fieldTitle">Чернила <span id="inkName">Сапфир</span></div>
+<div class="colors" id="colors">
+<button aria-label="Сапфир" aria-pressed="true" data-color="#233d84"></button>
+<button aria-label="Графит" aria-pressed="false" data-color="#232a35"></button>
+<button aria-label="Малахит" aria-pressed="false" data-color="#0b615c"></button>
+<button aria-label="Бордо" aria-pressed="false" data-color="#943b4b"></button>
+<button aria-label="Ирис" aria-pressed="false" data-color="#685097"></button>
+<button aria-label="Сепия" aria-pressed="false" data-color="#935b38"></button>
+</div>
+<hr><h2>Почерк</h2>
+<div id="tune">
+<label>Наклон <output id="angleOut"></output><input id="angle" type="range" min="-12" max="12" value="0"></label>
+<label>Расстояние между словами <output id="spaceOut"></output><input id="space" type="range" min="-7" max="15" value="0"></label>
+<label>Толщина линии <output id="weightOut"></output><input id="weight" type="range" min="55" max="175" value="100"></label>
+<label>Нажим пера <output id="pressureOut"></output><input id="pressure" type="range" min="0" max="100" value="60"></label>
+<label>Вариативность <output id="grainOut"></output><input id="grain" type="range" min="0" max="140" value="100"></label>
+</div>
+<hr>
+<div class="fieldTitle">Бумага</div>
+<div class="segments" id="paperStyle">
+<button data-paper="line" aria-pressed="true" data-icon="lines">Линейка</button>
+<button data-paper="square" aria-pressed="false" data-icon="grid">Клетка</button>
+<button data-paper="blank" aria-pressed="false" data-icon="blank">Чистая</button>
+</div>
+<div class="endpanel"><button id="unshuffle" data-icon="left" title="Вернуть предыдущие варианты" aria-label="Вернуть предыдущие варианты"></button><button class="primary" data-icon="random" id="shuffle">Новые варианты</button></div>
+</aside>
+<article class="proofArea">
+<div class="bar"><div class="segments" id="modes">
+<button aria-pressed="true" data-mode="all" data-icon="all">Все пять</button><button aria-pressed="false" data-mode="one">Строка</button><button aria-pressed="false" data-mode="detail">Буква Щ</button></div>
+<button id="saveProof" data-icon="download">Скачать PNG</button></div>
+<div class="desk proofDesk">
+<div class="sheetFrame" id="frame"><canvas id="proof" aria-label="Рукописные варианты фразы"></canvas><div class="clip"></div></div>
+<div class="variantNav"><button id="rowLeft" aria-label="Предыдущий вариант" data-icon="left"></button><span>Вариант</span><div id="rows"></div><button id="rowRight" aria-label="Следующий вариант" data-icon="right"></button></div>
+</div>
+<footer><span id="proofInfo">Эскиз · 2400 × 1420 px</span><details id="proofNote"><summary>Как устроен эскиз</summary><p>Ручная реконструкция по фотографиям. Заглавная «Щ» составлена по форме «Ш» и хвосту «щ». Только для сравнения на экране и в PNG. Эскизы не добавляются в библиотеку и не отправляются на плоттер.</p></details></footer>
+</article></main>
+<main id="studio" class="split">
+<aside><div class="sidehead"><h1>Письмо</h1><small id="length">0 знаков</small></div>
+<textarea id="copy" aria-label="Текст" placeholder="Напишите или вставьте текст…" rows="4"></textarea>
+<div id="warnings" role="status"></div><button hidden id="resolve" type="button">Проверить знаки →</button>
+<label class="fontPick">Почерк<select id="writingFont" aria-label="Активный почерк"></select></label><div class="fields" id="type"></div>
+<label>Сглаживание <output id="smoothPct"></output><input type="range" min="0" max="100" id="smoothing" value="78"></label>
+<label>Вариативность <output id="percent"></output><input type="range" min="0" max="100" id="variation" value="55"></label>
+<div class="inline"><label for="seed" title="Одинаковое число повторяет раскладку">Номер варианта</label><input id="seed" value="42" type="text"><button id="randomize" data-icon="random" title="Новый вариант" aria-label="Новый вариант"></button></div>
+<hr><h2>Бумага <small>мм</small></h2>
+<div id="page" class="fields"><label>Разлиновка<select id="paper"><option value="square">Клетка</option><option value="line">Линейка</option><option value="blank">Чистый лист</option></select></label></div>
+<details><summary>Поля и разлиновка</summary><div id="margins" class="fields"></div><label><input id="printGrid" type="checkbox"> Рисовать разлиновку</label></details>
+</aside>
+<article><div class="bar"><button id="prev" data-icon="left" aria-label="Назад"></button><span id="counter"></span><button data-icon="right" id="next" aria-label="Вперёд"></button>
+<label><input type="checkbox" id="moves"> Холостой ход</label><button id="resetZoom" data-icon="zoom">Весь лист</button>
+<button id="zip" disabled>Все SVG</button><button id="gcode" disabled>G-code</button><button class="primary" data-icon="download" id="svg" disabled>Скачать SVG</button></div>
+<div class="desk"><canvas id="preview"></canvas>
+<div id="startHere" hidden>
+<svg viewBox="0 0 170 65" width="160" fill="none" stroke="#154e46" stroke-linecap="round" stroke-width="2.1"><path d="M5 51C50 46 90 8 74 7S25 63 59 52S106 7 95 14S53 67 92 44S82 68 123 37Q100 56 135 46L162 39"/><path stroke="#b48b4e" d="M42 60q34-9 87-6"/></svg>
+<h2>Добавьте свой почерк</h2>
+<p>Перетащите сюда фото или библиотеку NeoHand в формате JSON.</p>
+<button data-icon="upload" id="loadStart" class="primary">Загрузить JSON</button><button id="goPhoto" data-icon="image">Открыть фото</button>
+</div></div><footer><span id="stats"></span>Выделите фрагмент для увеличения</footer></article></main>
+
+<main id="editor" hidden class="wide"><div class="bar"><h1>Образцы</h1><label class="button primary" data-icon="upload">Открыть фото<input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp"></label><button id="persp">Указать углы</button><button id="original">Вернуть фото</button><button id="cut">Вырезать знак</button></div>
+<div class="columns"><section><div id="largeCompare" hidden><div class="bar"><h2>Чистовая линия</h2><label><input id="overlay" type="checkbox"> Поверх фото</label></div><canvas width="1000" height="780" id="clean"></canvas><p>Сравните изгибы с оригиналом. Правки узлов сразу видны здесь.</p></div><div id="photoWork"><p id="hint">Загрузите JPEG или PNG. Обведите один знак мышью.</p><label>Масштаб фото <input type="range" min="1" max="6" step=".25" value="1" id="zoom"></label><div class="scroll"><div id="noPhoto"><button data-icon="image" id="openLarge">Выбрать снимок</button><p>JPEG, PNG или WebP</p></div><canvas id="sheet" width="650" height="430"></canvas></div></div></section>
+<section><div class="fields"><label>Знак<input id="char" maxlength="2" placeholder="ё"></label><label>Позиция<select id="position"><option value="any">Любая</option><option value="single">Отдельно</option><option value="start">Начало</option><option value="middle">Середина</option><option value="end">Конец</option></select></label></div>
+<div id="reviewLine" hidden><button id="prevDraft" data-icon="left" aria-label="Предыдущий черновик"></button><b id="reviewName"></b><button id="nextDraft" data-icon="right">Следующий</button></div><div class="pair"><div>Фрагмент<canvas id="crop" width="200" height="200"></canvas></div><div>Траектории<canvas id="vector" width="200" height="200"></canvas></div></div>
+<label>Сглаживание линий <output id="editPct">78 %</output><input type="range" min="0" max="100" id="editSmooth" value="78"></label><label><input id="hideNodes" type="checkbox"> Показать только чистую линию</label>
+<div class="bar"><label>Порог <input id="threshold" type="range" value="150" min="1" max="254"></label><label>Шум, пикс. <input id="noise" type="number" value="4" min="1"></label><button id="trace">Извлечь</button></div>
+<div class="bar"><select id="stroke" aria-label="Штрих"></select><button id="earlier">↑</button><button id="later">↓</button><button id="reverse">Развернуть</button><button id="removePath">Удалить штрих</button></div>
+<div class="bar"><button id="add">+ Штрих</button><button id="node">+ Узел</button><button id="removeNode">Удалить узел</button><button id="undo">Отменить</button></div>
+<p id="editHint">Перетащите узел. Вход зелёный, выход оранжевый. Пунктир показывает базовую линию.</p>
+<div id="metrics" class="fields"></div>
+<label><input type="checkbox" id="joinIn"> Подтверждаю вход</label> <label><input type="checkbox" id="joinOut"> Подтверждаю выход</label>
+<p><label><input id="independent" type="checkbox"> Проверил штрихи. Это отдельный рукописный оригинал.</label></p>
+<div class="bar"><button id="draft">В черновики</button><button id="save" class="primary">Подтвердить</button><span id="saved" role="status"></span></div></section></div></main>
+<main class="wide" hidden id="library"><div class="bar"><h1>Библиотека</h1><button id="backup" data-icon="download">Скачать JSON</button><label class="button primary" data-icon="upload">Загрузить JSON<input hidden id="restore" type="file" accept=".json"></label><a href="forms.pdf" download>Бланки</a><a href="joins.pdf" download>Соединения</a></div>
+<div class="fontBar"><label class="fontPick">Мои почерки<select id="activeFont"></select></label><button id="createFont">＋ Новый почерк</button><button id="renameFont">Переименовать</button><button id="removeFont" title="Удалить выбранный почерк" aria-label="Удалить выбранный почерк"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H21M9 6V3H15V6M5 6L7 21H17L19 6M10 10V17M14 10V17"/></svg></button><span id="tally"></span><button id="reviewFirst" class="primary">Проверить черновики</button></div>
+<dialog id="naming" aria-labelledby="namingTitle"><form id="fontForm"><h2 id="namingTitle">Новый почерк</h2><label>Название<input id="fontName" required maxlength="45" placeholder="Например, Конспекты"></label><p id="fontError" role="alert"></p><div class="bar"><button type="button" id="cancelName">Отмена</button><button class="primary" type="submit">Сохранить</button></div></form></dialog>
+<div class="filter"><input type="search" id="findChar" placeholder="Найти знак…" aria-label="Найти знак"><select id="filter" aria-label="Показать"><option value="all">Все знаки</option><option value="draft">С черновиками</option><option value="ready">Готовые</option><option value="short">Меньше семи</option></select><p id="summary"></p></div><div id="entries"></div><div id="alphabet"></div></main>
+<main class="wide" hidden id="machine"><h1>Хорус Neo</h1><section><div class="bar"><a href="simulator.html" class="button primary" target="_blank" rel="noopener">Открыть симулятор ↗</a><a href="calibration.svg" download>Скачать калибровочный SVG</a></div>
+<p>Проверьте путь пера на калибровочном листе или откройте свой SVG из NeoHand. Симулятор работает без подключения к станку и не моделирует прошивку.</p>
+<p>Протокол Neo не подтверждён. Сверьте каждое поле с инструкцией контроллера. Координаты до инверсии растут вправо и вниз. Файл формируется локально, связи с устройством нет.</p>
+<div class="fields" id="profile"><label>Начало координат<select id="origin"><option value="">Выберите угол</option><option value="tl">Слева сверху</option><option value="bl">Слева снизу</option><option value="tr">Справа сверху</option><option value="br">Справа снизу</option></select></label></div>
+<p><label><input id="rx" type="checkbox"> Инверсия X</label> <label><input id="ry" type="checkbox"> Инверсия Y</label></p>
+<label><input id="approved" type="checkbox"> Сверил параметры, команды пера и поддержку G21, G90, G1 с F (мм/мин) по документации устройства</label>
+<p id="lock"></p></section></main>
+<script src="inventory.js"></script><script src="vision.js"></script><script src="registry.js"></script><script src="core.js"></script><script src="app.js"></script><script src="guide.js"></script></body></html>

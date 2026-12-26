@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" fill="none" stroke="#111" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A4. Corner checks 10 mm in from all edges, double mark at upper left. -->
+  <path d="M22 10 H10 V22 M22 13 H13 V22 M188 10 H200 V22 M200 275 V287 H188 M22 287 H10 V275"/>
+  <!-- 100 mm gauges at 10 mm intervals -->
+  <path d="M35 35 H135 M35 31 V39 M45 33 V37 M55 33 V37 M65 33 V37 M75 33 V37 M85 32 V38 M95 33 V37 M105 33 V37 M115 33 V37 M125 33 V37 M135 31 V39"/>
+  <path d="M35 35 V135 M33 45 H37 M33 55 H37 M33 65 H37 M33 75 H37 M32 85 H38 M33 95 H37 M33 105 H37 M33 115 H37 M33 125 H37 M31 135 H39"/>
+  <path d="M60 60 H80 V80 H60 Z"/>
+  <path d="M60 105 H165 M60 115 H165 M60 125 H165 M60 135 H165"/>
+  <!-- Repeated pen lifts; horizontal, rising and falling segments -->
+  <path d="M35 170 l5 -5 5 5 5 -5 5 5 5 -5 5 5 M75 170 l5 -5 5 5 5 -5 5 5 5 -5 5 5 M115 170 l5 -5 5 5 5 -5 5 5 5 -5 5 5"/>
+  <path d="M35 180 h10 v-5 h10 v5 h10 M75 180 h10 v-5 h10 v5 h10 M115 180 h10 v-5 h10 v5 h10"/>
+  <path d="M35 190 H65 M75 190 H105 M115 190 H145"/>
+</svg>

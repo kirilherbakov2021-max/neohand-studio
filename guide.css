@@ -1,0 +1,55 @@
+.endpanel{display:flex;gap:8px}
+#unshuffle{width:46px;flex-shrink:0}
+#dropZone{position:fixed;inset:18px;border:3px dashed var(--pine);display:grid;place-items:center;background:#f6faf3ef;color:var(--pine);z-index:60;font:25px Georgia,serif;text-align:center;border-radius:20px;pointer-events:none}
+.fontBar .fontPick{white-space:nowrap;max-width:100%}
+#removeFont:hover{color:#922f29;border-color:#c78979;background:#f9edeb}
+#removeFont:disabled{display:none}
+.topTools,.tourTop,.tourBottom,#steps,#dest,.fontBar{display:flex;align-items:center;gap:10px}
+#teach{background:transparent;color:var(--pine);border-color:transparent}
+#teach:hover{background:var(--tint)}
+dialog{border:0;box-shadow:0 25px 100px #0f292b50;background:var(--surface);border-radius:22px;color:var(--ink);padding:0;max-height:92vh;max-width:94vw}
+dialog::backdrop{background:#10282488;backdrop-filter:blur(5px)}
+body:has(dialog[open]){overflow:hidden}
+#tour{width:534px}
+.tourVisual{background:radial-gradient(ellipse at 30% 10%,#286b61,#104339);position:relative;overflow:hidden}
+.tourVisual:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(#fff2 .9px,transparent 1px) 0 0/17px 17px}
+.tourVisual>svg{display:block;width:100%;margin-bottom:-4px;position:relative}
+.tourTop,.tourBottom{justify-content:space-between}
+.tourTop{color:white;padding:17px 26px 0;position:relative}
+.tourTop b{font: bold 23px Georgia,serif;letter-spacing:-.7px}
+#skip{color:white;border-color:#ffffff50;background:#ffffff0a;padding:5px 12px;border-radius:20px}
+#skip:hover{background:#ffffff30}
+.tourBody{padding:18px 34px 26px}
+#steps{gap:6px;margin-bottom:12px}
+#steps button{background:transparent;width:27px;border:none;padding:9px 0}
+#steps button:before{content:'';width:100%;border-radius:4px;height:4px;background:#d9e3dd}
+#steps button[aria-current=step]{width:49px}
+#steps button[aria-current=step]:before,#steps button:hover:before{background:var(--pine)}
+#tourTitle{font:normal 30px/1.14 Georgia,serif;letter-spacing:-.65px;margin-bottom:12px}
+#lesson{font-size:15px;line-height:1.55;min-height:78px;color:#425853}
+.tourBottom{margin-top:22px;border-top:1px solid var(--edge);padding-top:18px}
+#stepCount{font-size:13px;color:var(--muted)}
+#nextLesson{min-width:122px;padding-block:10px}
+#exercise,#dest{margin-top:13px;flex-wrap:wrap}
+#match{float:right}#bend{display:block;width:100%}
+@media(prefers-reduced-motion:no-preference){
+ .inkDraw{stroke-dasharray:1050;animation:drawLine 1.65s ease-out}
+ @keyframes drawLine{from{stroke-dashoffset:1050}to{stroke-dashoffset:0}}
+ dialog[open]{animation:arrive .22s ease-out}
+ @keyframes arrive{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+}
+.fontBar{padding:18px 22px;background:#e1ebe4;border:1px solid #d5e0d9;border-radius:14px;flex-wrap:wrap}
+.fontPick{display:flex;align-items:center;gap:10px;color:var(--pine);font-weight:600}
+.fontPick select{max-width:225px;width:100%;font-weight:500;color:var(--ink)}
+#studio .fontPick{margin:15px 0 10px}
+#tally{margin-left:auto;color:var(--pine);font-weight:600}
+#naming{width:390px;padding:26px}#naming input{display:block;width:100%;margin-top:5px}
+#naming .bar{justify-content:flex-end;padding:16px 0 0}
+#fontError{color:#963e25}
+#resolve{margin:9px 0 4px;color:var(--pine);background:#f1f5ee}
+#storage{max-width:185px}
+#status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1210px){#teach span{display:none}#storage{max-width:125px}}
+@media(max-width:1000px){#storage{display:none}.topTools{gap:0}#teach{padding:6px}}
+@media(max-width:700px){nav{order:3}#teach span{display:inline}.fontBar{padding:12px}#tally{margin:0}.tourBody{padding:14px 20px 20px}#tourTitle{font-size:25px}#lesson{font-size:14px}#tour .tourTop{padding:10px 16px 0}.tourBottom{margin-top:14px;padding-top:14px}}
+@media(max-height:650px){.tourVisual>svg{max-height:118px}.tourBody{padding-block:10px}#steps{margin-bottom:4px}.tourBottom{margin-top:10px;padding-top:9px}}

@@ -1,0 +1,43 @@
+'use strict'
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const fs=require('fs'),{pathToFileURL}=require('url'),core=require('./core')
+;(async()=>{
+ const b=await chromium.launch(process.platform==='win32'?{channel:'msedge'}:{})
+ try{
+ const p=await b.newPage({viewport:{width:1280,height:800}}),errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('network')})
+ p.setDefaultTimeout(4500)
+ await p.goto(pathToFileURL(process.cwd()+'/simulator.html').href)
+ assert.deepEqual(errors,[])
+ const cal=fs.readFileSync('calibration.svg','utf8')
+ const sim=text=>p.evaluate(s=>window.simulateSVG(s),text)
+ const a=await sim(cal)
+ assert.deepEqual(a.bounds,[10,10,200,287])
+ assert.equal(a.strokes,42)
+ assert.deepEqual(a,await p.evaluate(()=>window.simulateSVG(calibration)))
+ console.log('Calibration:',a)
+ if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS})
+ const settings={width:100,height:100,left:5,top:5,right:5,bottom:5,paper:'blank'}
+ const page={settings,missing:[],insufficient:[],pages:[{paths:[[[6,8],[9,12]],[[9,22],[29,22],[29,42],[9,42],[9,22]]]}]}
+ const svg=core.svg(page,0,settings)
+ assert.deepEqual(await sim(svg),{width:100,height:100,ink:85,travel:20,strokes:2,bounds:[6,8,29,42]})
+ for(const bad of [svg.replace('M6','M101'),svg.replace('M6','M-1'),svg.replace('100mm','101mm'),svg.replace('</svg>','<script>alert(1)</script></svg>'),svg.replace('L9','Q9'),'<svg/>'])await assert.rejects(sim(bad))
+ await p.setInputFiles('#file',{name:'fixture.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)})
+ await p.waitForFunction(()=>document.querySelector('#name').textContent==='fixture.svg')
+ await p.click('#play');await p.waitForFunction(()=>+document.querySelector('#seek').value>0)
+ await p.click('#play')
+ assert.equal(await p.innerText('#play'),'▶ Продолжить')
+ await p.selectOption('#speed','25');await p.click('#play')
+ await p.waitForFunction(()=>document.querySelector('#pct').textContent==='100 %')
+ assert.equal(await p.innerText('#lifts'),'2 / 2')
+ await p.click('#reset');assert.equal(await p.inputValue('#seek'),'0')
+ await p.click('#demo');await p.locator('#seek').press('End')
+ assert.equal(await p.innerText('#pen'),'Готово')
+ await p.setViewportSize({width:390,height:844})
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ assert.deepEqual(errors,[])
+ console.log('SVG simulation OK')
+ }finally{await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

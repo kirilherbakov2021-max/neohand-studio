@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mir34AextQyHob4zCvQSxJd/5ccDobp/MWjezGiw+m4='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>NeoHand Studio · Симулятор плоттера</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173b35;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fffefa;font-variant-numeric:tabular-nums}
+header,.row,.foot,.pageTop,.group,.brand{display:flex;align-items:center;gap:12px}
+header,.row,.pageTop,.foot{justify-content:space-between}
+header{height:68px;padding:0 28px;border-bottom:1px solid #d6dfd8}
+.brand{font:bold 27px/1 Georgia,serif;letter-spacing:-1px;gap:7px}.brand small{font:600 10px/1.5 sans-serif;display:block;letter-spacing:2px}
+main{display:grid;grid-template-columns:326px 1fr;height:calc(100vh - 68px)}
+aside{padding:24px;overflow:auto;border-right:1px solid #d7dfd8}
+h1{font:30px/1.1 Georgia,serif;margin:0 0 20px;letter-spacing:-1px}h2{font-size:15px;margin:0 0 10px}
+button,.btn,select{font-size:13px;line-height:1.5;font-family:inherit;font-weight:600;cursor:pointer;border:1px solid #ccd6cf;background:#fffefa;color:#154e46;padding:10px 12px;border-radius:9px;text-align:center;display:inline-block}
+button:hover,.btn:hover,select:hover{background:#e8f1eb}button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible{outline:3px solid #ce9150;outline-offset:3px}
+.primary{color:white;background:#115348;border-color:#115348}.primary:hover{background:#0d4038}
+.btn{display:block;position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+#demo{width:100%;margin-pageTop:8px}#error{color:#973527;margin:8px 0}
+p,details,.muted,.row span,.foot{font-size:13px;color:#51665e}
+hr{border:none;border-top:1px solid #dae1db;margin:20px 0}
+.row{margin:9px 0}.row b{font-size:14px;font-weight:600}.ink,.travel{display:inline-block;width:17px;border-top:2px solid #234894;margin-right:6px;vertical-align:middle}.travel{border-top:2px dashed #c17531}
+details{margin-pageTop:18px}summary{cursor:pointer;font-weight:600}input{accent-color:#115348}
+article{min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.pageTop,.foot{padding:15px 24px;flex-wrap:wrap}
+#name{max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pen{font-weight:600;padding:5px 12px;background:#edf2ed;color:#335f4c;font-size:13px;border-radius:16px}
+#pen.down{background:#e8edff;color:#234894}
+#desk{position:relative;background:radial-gradient(#c4d2c8 .9px,transparent 1px) 0 0/19px 19px,#ebefe9;border-block:1px solid #d7dfd8}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.foot{gap:14px}#seek{flex:1;min-width:90px;cursor:pointer}#play{min-width:116px}select{font-size:13px}#pct{min-width:44px;text-align:right}
+.check{display:block;margin:10px 0}.good{color:#246448;background:#e4f0e9;border-radius:9px;padding:9px 12px;font-size:13px}
+#desk.drag{outline:3px dashed #115348;outline-offset:-10px}
+@media(max-width:940px){main{grid-template-columns:270px 1fr}aside{padding:16px}.foot,.pageTop{padding:10px;gap:7px}.foot button{padding:9px}#play{min-width:102px}}
+@media(max-width:720px){main{display:flex;flex-direction:column;height:auto}article{order:-1;height:65vh;min-height:410px}header{padding:0 12px}.brand{font-size:20px}header .muted{font-size:11px;max-width:45%}aside{overflow:visible}.foot{flex-wrap:wrap}#seek{flex-basis:100%;order:-1}#pct{margin-left:auto}#pen{font-size:11px}}
+</style>
+<body><header><div class="brand"><svg viewBox="0 0 42 46" width="38" height="42" aria-hidden="true"><path fill="#154e46" d="M21 0 2 22l8 18 11 5 11-5 8-18Z"/><path d="M21 2v17m-11 20c1-10 3-11 11-11s10 2 11 11" fill="none" stroke="#fdfcf7" stroke-width="1.7"/><circle cx="21" cy="21" r="3" fill="#fdfcf7"/><path d="M10 38h22" stroke="#dfae69" stroke-width="3"/></svg><div>NeoHand<small>STUDIO</small></div></div><span class="muted">Локальная симуляция · Без подключения к станку</span></header>
+<main><aside>
+<h1>Пробный прогон</h1>
+<label class="btn primary">Открыть SVG<input type="file" id="file" accept=".svg,image/svg+xml" aria-label="Открыть SVG"></label>
+<button id="demo">Калибровочный лист</button>
+<div id="error" role="alert"></div>
+<p>Перетащите SVG из NeoHand на стол или откройте его кнопкой. Проверка выполняется на устройстве.</p>
+<hr><h2>Параметры листа</h2>
+<div class="row"><span>Размер, мм</span><b id="size"></b></div>
+<div class="row"><span>Путь по X, мм</span><b id="bx"></b></div>
+<div class="row"><span>Путь по Y, мм</span><b id="by"></b></div>
+<div class="good">✓ Все точки в пределах листа</div>
+<hr><h2>Движение пера</h2>
+<div class="row"><span><i class="ink"></i>Письмо</span><b id="ink"></b></div>
+<div class="row"><span><i class="travel"></i>Холостой ход</span><b id="travel"></b></div>
+<div class="row"><span>Подъёмы пера</span><b id="lifts"></b></div>
+<label class="check"><input type="checkbox" checked id="moves"> Показать холостой ход</label>
+<label class="check"><input type="checkbox" checked id="rail"> Показывать каретку</label>
+<details><summary>Как устроена симуляция</summary>
+<p>Условная модель движется из верхнего левого угла со скоростью 45 мм/с при письме и 110 мм/с между штрихами. Подъём и опускание занимают по 0,1 с. Пунктир показывает весь запланированный холостой ход.</p>
+<p>Проверяются координаты осевой линии в пределах страницы. Рабочая область, механика, прошивка, толщина следа и команды Хорус Neo здесь не моделируются. Реальное время работы может отличаться.</p></details>
+</aside>
+<article><div class="pageTop"><b id="name"></b><span id="coords" class="muted"></span><span id="pen"></span></div>
+<div id="desk"><canvas id="view" aria-label="Вид сверху на лист и траекторию пера"></canvas></div>
+<div class="foot"><button id="play" class="primary">▶ Запустить</button><button id="reset" title="В начало">↺ Сброс</button>
+<input type="range" min="0" max="1000" value="0" id="seek" aria-label="Положение пера на маршруте">
+<span id="pct">0 %</span>
+<select id="speed" aria-label="Скорость воспроизведения"><option>1</option><option>2</option><option selected>5</option><option>10</option><option>25</option></select></div>
+</article></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+for(const o of $('speed').options){o.value=o.textContent;o.textContent+='×'}
+const calibration="\x3csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"210mm\" height=\"297mm\" viewBox=\"0 0 210 297\" fill=\"none\" stroke=\"#111\" stroke-width=\"0.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  \x3c!-- A4. Corner checks 10 mm in from all edges, double mark at upper left. -->\n  \x3cpath d=\"M22 10 H10 V22 M22 13 H13 V22 M188 10 H200 V22 M200 275 V287 H188 M22 287 H10 V275\"/>\n  \x3c!-- 100 mm gauges at 10 mm intervals -->\n  \x3cpath d=\"M35 35 H135 M35 31 V39 M45 33 V37 M55 33 V37 M65 33 V37 M75 33 V37 M85 32 V38 M95 33 V37 M105 33 V37 M115 33 V37 M125 33 V37 M135 31 V39\"/>\n  \x3cpath d=\"M35 35 V135 M33 45 H37 M33 55 H37 M33 65 H37 M33 75 H37 M32 85 H38 M33 95 H37 M33 105 H37 M33 115 H37 M33 125 H37 M31 135 H39\"/>\n  \x3cpath d=\"M60 60 H80 V80 H60 Z\"/>\n  \x3cpath d=\"M60 105 H165 M60 115 H165 M60 125 H165 M60 135 H165\"/>\n  \x3c!-- Repeated pen lifts; horizontal, rising and falling segments -->\n  \x3cpath d=\"M35 170 l5 -5 5 5 5 -5 5 5 5 -5 5 5 M75 170 l5 -5 5 5 5 -5 5 5 5 -5 5 5 M115 170 l5 -5 5 5 5 -5 5 5 5 -5 5 5\"/>\n  \x3cpath d=\"M35 180 h10 v-5 h10 v5 h10 M75 180 h10 v-5 h10 v5 h10 M115 180 h10 v-5 h10 v5 h10\"/>\n  \x3cpath d=\"M35 190 H65 M75 190 H105 M115 190 H145\"/>\n\x3c/svg>"
+const unsupported='Нужен SVG из NeoHand с размерами в мм и командами M, L, H, V, Z.'
+function check(test,msg=unsupported){if(!test)throw Error(msg)}
+// Accept only the exact root syntax and path elements produced by the studio.
+// No DOM parsing, element injection, links, event handlers or embedded media.
+function interpret(text){
+ check(text.length<=12000000,'Файл слишком большой. Лимит 12 МБ.')
+ const root=/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="([0-9.]+)mm" height="([0-9.]+)mm" viewBox="0 0 ([0-9.]+) ([0-9.]+)" fill="none" stroke="#111" stroke-width="0\.3" stroke-linecap="round" stroke-linejoin="round">([\s\S]*)<\/svg>$/.exec(text.trim())
+ check(root)
+ const width=+root[1],height=+root[2]
+ check(width>0&&height>0&&width<=10000&&height<=10000&&width===+root[3]&&height===+root[4],'Проверьте размер и viewBox. Одна единица должна равняться миллиметру.')
+ const body=root[5].replace(/<!--[\s\S]*?-->/g,'').trim()
+ const steps=[],bounds=[width,height,0,0]
+ let ink=0,travel=0,strokes=0,x=0,y=0,startX,startY,clock=0,drawing=false,hasLine=false
+ function step(kind,u,v){
+  check(u>=0&&u<=width&&v>=0&&v<=height,'Выход за край страницы. Проверьте координаты SVG.')
+  check(steps.length<500000,'Превышен лимит движений. Уменьшите объём страницы.')
+  const len=Math.hypot(u-x,v-y)
+  const duration=kind==='ink'?len/45:kind==='move'?len/110:.1
+  if(kind==='ink'||kind==='move'){
+   bounds[0]=Math.min(bounds[0],u);bounds[1]=Math.min(bounds[1],v)
+   bounds[2]=Math.max(bounds[2],u);bounds[3]=Math.max(bounds[3],v)
+   if(kind==='ink'){ink+=len;hasLine=true}else travel+=len
+  }
+  steps.push({x,y,u,v,kind,at:clock,end:clock+duration,strokes})
+  x=u;y=v;clock+=duration
+ }
+ function finish(){
+  if(!drawing)return
+  check(hasLine);step('lift',x,y);strokes++;drawing=false
+ }
+ const tags=/<path d="([MLHVZmlhvz0-9. \-]+)"\/>\s*/y
+ let pos=0
+ while(pos<body.length){
+  const m=tags.exec(body);check(m);pos=tags.lastIndex
+  const path=m[1],token=/[MLHVZmlhvz]|-?\d+(?:\.\d+)?/gy
+  let i=0,op=''
+  const read=()=>{while(path[i]===' ')i++;token.lastIndex=i;const t=token.exec(path);check(t);i=token.lastIndex;return t[0]}
+  const number=()=>{const v=Number(read());check(Number.isFinite(v));return v}
+  while(i<path.length){
+   if(path[i]===' '){i++;continue}
+   if(/[a-z]/i.test(path[i]))op=read()
+   check(op)
+   const command=op.toUpperCase(),relative=command!==op
+   check(drawing||command==='M')
+   if(command==='Z'){step('ink',startX,startY);op='';continue}
+   const u=command==='V'?x:number()+(relative?x:0)
+   const v=command==='H'?y:number()+(relative?y:0)
+   if(command==='M'){
+    finish();step('move',u,v);step('lower',u,v)
+    startX=u;startY=v;hasLine=false;drawing=true;op=relative?'l':'L'
+   }else step('ink',u,v)
+  }
+  check(drawing);finish()
+ }
+ check(strokes>0)
+ return {stats:{width,height,strokes,ink,travel,bounds},steps,clock}
+}
+window.simulateSVG=text=>interpret(text).stats
+const canvas=$('view'),g=canvas.getContext('2d')
+const paper=document.createElement('canvas'),background=paper.getContext('2d')
+let model,time=0,playing=false,previous=0,frame=0,scale,left,pageTop,offset=0
+const fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})
+function line(c,a,frac=1){
+ c.moveTo(a.x,a.y);c.lineTo(a.x+(a.u-a.x)*frac,a.y+(a.v-a.y)*frac)
+}
+function resize(){
+ const dpi=Math.min(window.devicePixelRatio||1,2),w=canvas.clientWidth,h=canvas.clientHeight
+ canvas.width=paper.width=Math.round(w*dpi);canvas.height=paper.height=Math.round(h*dpi)
+ const {width,height}=model.stats
+ scale=Math.max(.001,Math.min((w-52)/width,(h-54)/height))
+ left=(w-width*scale)/2;pageTop=(h-height*scale)/2
+ const b=background
+ b.setTransform(dpi,0,0,dpi,0,0);b.shadowColor='#224c3938';b.shadowBlur=15;b.shadowOffsetY=4
+ b.fillStyle='#fffcf5';b.fillRect(left,pageTop,width*scale,height*scale)
+ b.shadowColor='transparent';b.translate(left,pageTop);b.scale(scale,scale)
+ b.lineJoin=b.lineCap='round';b.lineWidth=Math.max(.32,1/scale)
+ for(const kind of ['move','ink']){
+  if(kind==='move'&&!$('moves').checked)continue
+  b.setLineDash(kind==='move'?[4/scale,5/scale]:[])
+  b.beginPath()
+  for(const a of model.steps)if(a.kind===kind)line(b,a)
+  b.strokeStyle=kind==='ink'?'#9caec1':'#c883416f';b.stroke()
+ }
+ b.strokeStyle='#1e428b';b.lineWidth=Math.max(.35,1.5/scale)
+ offset=0;paint()
+}
+function paint(){
+ const b=background,a=model.steps
+ if(offset&&a[offset-1].end>time){resize();return}
+ b.beginPath()
+ while(offset<a.length-1&&a[offset].end<=time){
+  if(a[offset].kind==='ink')line(b,a[offset])
+  offset++
+ }
+ b.stroke()
+ const m=a[offset],f=m.end>m.at?(time-m.at)/(m.end-m.at):1
+ const x=m.x+(m.u-m.x)*f,y=m.y+(m.v-m.y)*f,done=time>=model.clock
+ const lifted=m.kind==='move'?1:m.kind==='lift'?f:m.kind==='lower'?1-f:0
+ g.resetTransform();g.clearRect(0,0,canvas.width,canvas.height);g.drawImage(paper,0,0)
+ g.scale(Math.min(devicePixelRatio||1,2),Math.min(devicePixelRatio||1,2))
+ if(m.kind==='ink'){
+  g.save();g.translate(left,pageTop);g.scale(scale,scale);g.strokeStyle=b.strokeStyle;g.lineWidth=b.lineWidth
+  g.beginPath();line(g,m,f);g.stroke();g.restore()
+ }
+ g.translate(left+x*scale,pageTop+y*scale)
+ if($('rail').checked){
+  g.fillStyle='#30514920';g.fillRect(-x*scale-17,-14,model.stats.width*scale+34,8)
+  g.fillStyle='#527268';g.fillRect(-x*scale-17,-14,model.stats.width*scale+34,2)
+  g.fillStyle='#153f36';g.fillRect(-11,-22-7*lifted,22,18)
+  g.fillStyle='#d5a35b';g.beginPath();g.moveTo(-6,-4-7*lifted);g.lineTo(0,-7*lifted);g.lineTo(6,-4-7*lifted);g.fill()
+ }
+ g.fillStyle=lifted?'#c27932':'#123f9e';g.beginPath();g.arc(0,0,3.8,0,Math.PI*2);g.fill()
+ $('pen').className=lifted?'':'down'
+ $('pen').textContent=done?'Готово':!time?'Перо поднято':({move:'Холостой ход',lower:'Опускание',ink:'Письмо',lift:'Подъём'})[m.kind]
+ $('coords').textContent='X '+fmt(x)+'   ·   Y '+fmt(y)+' мм'
+ $('lifts').textContent=(done?model.stats.strokes:m.strokes)+' / '+model.stats.strokes
+ $('seek').value=1000*time/model.clock;$('pct').textContent=(done?100:Math.floor(100*time/model.clock))+' %'
+ $('play').textContent=playing?'Ⅱ Пауза':done?'↻ Повторить':time?'▶ Продолжить':'▶ Запустить'
+}
+function tick(t){
+ if(!playing)return
+ time=Math.min(model.clock,time+Math.max(0,t-previous)*Number($('speed').value)/1000);previous=t
+ playing=time<model.clock;paint()
+ if(playing)frame=requestAnimationFrame(tick)
+}
+function pause(){playing=false;cancelAnimationFrame(frame)}
+$('play').onclick=()=>{
+ if(playing){pause();paint();return}
+ if(time===model.clock)time=0
+ playing=true;previous=performance.now();frame=requestAnimationFrame(tick)
+}
+$('reset').onclick=()=>{pause();time=0;paint()}
+$('seek').oninput=()=>{pause();time=model.clock*(+$('seek').value/1000);paint()}
+$('moves').onchange=resize;$('rail').onchange=paint
+function load(text,name){
+ pause();const next=interpret(text)
+ model=next;time=0
+ const {stats:s}=model
+ $('name').textContent=name;$('error').textContent=''
+ $('size').textContent=fmt(s.width)+' × '+fmt(s.height)
+ $('bx').textContent=fmt(s.bounds[0])+' — '+fmt(s.bounds[2])
+ $('by').textContent=fmt(s.bounds[1])+' — '+fmt(s.bounds[3])
+ $('ink').textContent=fmt(s.ink)+' мм';$('travel').textContent=fmt(s.travel)+' мм'
+ resize()
+}
+let generation=0
+async function openFile(file){
+ if(!file)return
+ const token=++generation
+ pause();paint()
+ try{
+  check(file.size<=12000000,'Файл слишком большой. Лимит 12 МБ.')
+  const text=await file.text()
+  if(generation===token)load(text,file.name)
+ }catch(e){if(generation===token)$('error').textContent=e.message+' Показан предыдущий лист.'}
+}
+$('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''}
+$('demo').onclick=()=>{generation++;load(calibration,'Калибровка · A4')}
+window.ondragover=e=>{e.preventDefault();$('desk').classList.add('drag')}
+window.ondragleave=e=>{if(!e.relatedTarget)$('desk').classList.remove('drag')}
+window.ondrop=e=>{e.preventDefault();$('desk').classList.remove('drag');openFile(e.dataTransfer.files[0])}
+$('demo').click()
+new ResizeObserver(resize).observe($('desk'))
+</script></body></html>
